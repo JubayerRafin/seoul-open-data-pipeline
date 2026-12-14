@@ -1,0 +1,72 @@
+# Local stack: Airflow (api server + scheduler in one container), its Postgres metadata
+# database, and the Streamlit dashboard. CPU only; about 2 GB of RAM.
+#
+#   cp .env.example .env            # put your Seoul API key in .env
+#   docker compose up -d --build
+#   Airflow:    http://localhost:8080
+#   Dashboard:  http://localhost:8501
+#
+# Demo without an API key (synthetic data):
+#   docker compose run --rm demo && docker compose up -d dashboard
+
+x-pipeline-env: &pipeline-env
+  SEOUL_API_KEY: ${SEOUL_API_KEY:-sample}
+  PIPELINE_START_DATE: ${PIPELINE_START_DATE:-2025-01-01}
+  PIPELINE_SOURCE: ${PIPELINE_SOURCE:-api}
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+
+  airflow:
+    build: { context: ., dockerfile: docker/airflow.Dockerfile }
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      <<: *pipeline-env
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Seoul
+      # Local development only: everyone who opens the UI is an admin, no login.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./dbt:/opt/pipeline/dbt
+      - ./data:/opt/airflow/data
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  dashboard:
+    build: { context: ., dockerfile: docker/dashboard.Dockerfile }
+    volumes:
+      - ./data:/data:ro
+    ports: ["8501:8501"]
+
+  # One-off: fill the warehouse with 6 months of synthetic data, no API key needed.
+  demo:
+    build: { context: ., dockerfile: docker/dashboard.Dockerfile }
+    profiles: ["demo"]
+    user: "${AIRFLOW_UID:-50000}:0"
+    environment:
+      SEOUL_DATA_DIR: /data
+      DBT_PROJECT_DIR: /app/dbt
+      DBT_TARGET_PATH: /data/dbt/target
+      DBT_LOG_PATH: /data/dbt/logs
+    volumes:
+      - ./data:/data
+    command: ["seoul-pipeline", "backfill", "--start", "2025-06-01", "--end", "2025-11-30", "--source", "synthetic"]
+
+volumes:
+  postgres-db:
