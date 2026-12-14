@@ -1,0 +1,33 @@
+name: seoul
+version: "1.0.0"
+config-version: 2
+profile: seoul
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  seoul:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  seoul:
+    +schema: reference
+
+vars:
+  # how far back the anomaly baseline looks
+  anomaly_baseline_days: 56
+  # a station-day is unusual when it is this many times above or below its baseline
+  anomaly_ratio: 2.0
+
+flags:
+  send_anonymous_usage_stats: false

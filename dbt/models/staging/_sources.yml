@@ -1,0 +1,34 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Bronze layer written by the Python loader (seoul_pipeline.warehouse). Raw text, exactly as landed.
+    schema: raw
+    tables:
+      - name: card_subway_stats
+        description: >
+          Seoul daily boardings and alightings per subway line and station
+          (data.seoul.go.kr dataset OA-12914, OpenAPI service CardSubwayStatsNew).
+          One row per line, station and day. Seoul publishes each day about 3 days later.
+        # Freshness is about the data, not the load time: how old is the newest service day?
+        loaded_at_field: "cast(_partition_date as timestamp)"
+        freshness:
+          warn_after: {count: 4, period: day}
+          error_after: {count: 7, period: day}
+        columns:
+          - name: use_ymd
+            description: Service date, YYYYMMDD
+          - name: sbwy_rout_ln_nm
+            description: Line name, e.g. 2호선
+          - name: sbwy_stns_nm
+            description: Station name
+          - name: gton_tnope
+            description: Number of boardings (승차 총 승객수)
+          - name: gtoff_tnope
+            description: Number of alightings (하차 총 승객수)
+          - name: reg_ymdt
+            description: When Seoul registered the row
+          - name: _partition_date
+            description: Day of the landing partition the row was loaded from
+          - name: _loaded_at
+            description: When the loader inserted the row (UTC)

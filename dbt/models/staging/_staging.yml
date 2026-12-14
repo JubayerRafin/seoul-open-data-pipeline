@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_card_subway_stats
+    description: Typed and de-duplicated daily ridership per line and station.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_date, line_name, station_name]
+    columns:
+      - name: station_key
+        description: md5 of line name and station name; the same station on two lines is two keys
+        data_tests: [not_null]
+      - name: service_date
+        data_tests: [not_null]
+      - name: line_name
+        data_tests: [not_null]
+      - name: station_name
+        data_tests: [not_null]
+      - name: boardings
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 1000000}
+      - name: alightings
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 1000000}
+
+unit_tests:
+  - name: staging_parses_numbers_with_commas_and_keeps_latest_load
+    description: Counts can arrive as "1,234" or "1234.0"; a day loaded twice keeps only the newer row.
+    model: stg_card_subway_stats
+    given:
+      - input: source('raw', 'card_subway_stats')
+        rows:
+          - {use_ymd: "20251103", sbwy_rout_ln_nm: " 2호선 ", sbwy_stns_nm: "강남", gton_tnope: "1,234", gtoff_tnope: "1200.0", _loaded_at: "2025-11-06 01:00:00"}
+          - {use_ymd: "20251103", sbwy_rout_ln_nm: "2호선", sbwy_stns_nm: "강남", gton_tnope: "99", gtoff_tnope: "99", _loaded_at: "2025-11-05 01:00:00"}
+    expect:
+      rows:
+        - {service_date: "2025-11-03", line_name: "2호선", station_name: "강남", boardings: 1234, alightings: 1200}

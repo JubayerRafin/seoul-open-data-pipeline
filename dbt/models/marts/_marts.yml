@@ -1,0 +1,102 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar of every day in the data, with Korean public holidays and a day type.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+      - name: day_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [weekday, weekend, holiday]
+
+  - name: dim_station
+    description: One row per line and station, with English line names and colours.
+    columns:
+      - name: station_key
+        data_tests: [unique, not_null]
+      - name: line_name
+        description: A line that is not in the subway_lines seed is reported (warning), so new lines get noticed.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('subway_lines')
+                field: line_name
+              config:
+                severity: warn
+
+  - name: fct_station_daily
+    description: Boardings and alightings per station and day (incremental).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_date, station_key]
+    columns:
+      - name: service_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: station_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_key
+      - name: total_traffic
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 2000000}
+
+  - name: mart_daily_summary
+    description: City-wide totals per day with week-over-week change.
+    columns:
+      - name: service_date
+        data_tests: [unique, not_null]
+
+  - name: mart_line_daily
+    description: Totals per line and day.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_date, line_name]
+
+  - name: mart_station_profile
+    description: Each station's typical weekday, weekend and holiday traffic over the last 90 days.
+    columns:
+      - name: station_key
+        data_tests: [unique, not_null]
+
+  - name: mart_station_anomalies
+    description: Station-days far above or below that station's normal for the same day type.
+
+unit_tests:
+  - name: daily_summary_week_over_week
+    description: The change is measured against the same weekday one week earlier.
+    model: mart_daily_summary
+    given:
+      - input: ref('fct_station_daily')
+        rows:
+          - {service_date: "2025-11-03", station_key: "a", day_type: weekday, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-04", station_key: "a", day_type: weekday, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-05", station_key: "a", day_type: weekday, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-06", station_key: "a", day_type: weekday, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-07", station_key: "a", day_type: weekday, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-08", station_key: "a", day_type: weekend, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-09", station_key: "a", day_type: weekend, boardings: 100, alightings: 100}
+          - {service_date: "2025-11-10", station_key: "a", day_type: weekday, boardings: 125, alightings: 100}
+    expect:
+      rows:
+        - {service_date: "2025-11-03", wow_change_pct: null}
+        - {service_date: "2025-11-04", wow_change_pct: null}
+        - {service_date: "2025-11-05", wow_change_pct: null}
+        - {service_date: "2025-11-06", wow_change_pct: null}
+        - {service_date: "2025-11-07", wow_change_pct: null}
+        - {service_date: "2025-11-08", wow_change_pct: null}
+        - {service_date: "2025-11-09", wow_change_pct: null}
+        - {service_date: "2025-11-10", wow_change_pct: 25.0}
