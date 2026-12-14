@@ -1,0 +1,22 @@
+{
+  "logical_date": "2025-12-06",
+  "exit_code": 0,
+  "wall_seconds": 16.2,
+  "task_seconds": {
+    "extract_and_land": 1.77,
+    "validate_and_load": 1.67,
+    "dbt_build": 6.23,
+    "publish": 1.66,
+    "check_freshness": 1.33
+  },
+  "task_states": {
+    "skipped": 1,
+    "success": 4
+  },
+  "loaded": [
+    [
+      "2025-12-03",
+      "600"
+    ]
+  ]
+}
