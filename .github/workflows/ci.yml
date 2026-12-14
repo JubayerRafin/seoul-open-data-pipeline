@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    name: Lint, unit, dbt and dashboard tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt -e .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff format check
+        run: ruff format --check .
+      - name: dbt parse (project compiles)
+        run: dbt parse --project-dir dbt --profiles-dir dbt
+        env:
+          SEOUL_WAREHOUSE_PATH: /tmp/ci.duckdb
+      - name: Tests (synthetic data, no network)
+        run: pytest --cov=seoul_pipeline --cov-report=term-missing
+
+  airflow-dag:
+    name: Airflow DAG import and wiring
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Airflow with its official constraints
+        run: |
+          pip install "apache-airflow==3.1.8" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.1.8/constraints-3.12.txt"
+          pip install -e . pytest
+      - name: DAG tests
+        run: |
+          export AIRFLOW_HOME=$RUNNER_TEMP/airflow
+          airflow db migrate
+          pytest -m airflow tests/test_dag.py
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build airflow dashboard

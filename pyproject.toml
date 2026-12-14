@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seoul-pipeline"
+version = "0.1.0"
+description = "Daily pipeline for Seoul subway ridership open data: ingest, validate, model with dbt, serve to a dashboard"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "MD Jubayer Hossain" }]
+keywords = ["data-engineering", "airflow", "dbt", "duckdb", "streamlit", "seoul", "open-data"]
+dependencies = [
+    "duckdb>=1.1",
+    "requests>=2.31",
+    "holidays>=0.50",
+]
+
+[project.optional-dependencies]
+dbt = ["dbt-core>=1.9", "dbt-duckdb>=1.9"]
+dashboard = ["streamlit>=1.38", "plotly>=5.20"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "matplotlib>=3.8", "pillow>=10"]
+
+[project.scripts]
+seoul-pipeline = "seoul_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+markers = [
+    "dbt: runs dbt against a temporary DuckDB warehouse (needs dbt-duckdb)",
+    "airflow: imports the DAG (needs apache-airflow, run in the Airflow environment)",
+]
+addopts = "-m 'not airflow'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.coverage.run]
+source = ["seoul_pipeline"]

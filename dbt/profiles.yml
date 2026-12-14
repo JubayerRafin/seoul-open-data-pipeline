@@ -1,0 +1,9 @@
+# Kept in the repo on purpose: there are no secrets, only the path to the DuckDB file,
+# which the pipeline passes in through SEOUL_WAREHOUSE_PATH.
+seoul:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SEOUL_WAREHOUSE_PATH', '../data/warehouse.duckdb') }}"
+      threads: 4

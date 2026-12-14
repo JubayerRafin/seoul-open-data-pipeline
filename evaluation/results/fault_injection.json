@@ -1,0 +1,110 @@
+{
+  "baseline_days": 61,
+  "baseline_build_seconds": 9.4,
+  "faults": [
+    {
+      "fault": "duplicate_rows",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "line_station_unique",
+      "seconds": 0.05
+    },
+    {
+      "fault": "negative_counts",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "counts_are_non_negative_integers",
+      "seconds": 0.05
+    },
+    {
+      "fault": "text_in_counts",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "counts_are_non_negative_integers",
+      "seconds": 0.06
+    },
+    {
+      "fault": "blank_station",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "line_and_station_not_blank, line_station_unique",
+      "seconds": 0.06
+    },
+    {
+      "fault": "renamed_column",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "schema_has_all_fields, counts_are_non_negative_integers",
+      "seconds": 0.06
+    },
+    {
+      "fault": "wrong_date",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "use_date_matches_partition",
+      "seconds": 0.06
+    },
+    {
+      "fault": "truncated_download",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "min_row_count, row_count_matches_source",
+      "seconds": 0.06
+    },
+    {
+      "fault": "unit_error",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "counts_below_sanity_ceiling",
+      "seconds": 0.06
+    },
+    {
+      "fault": "empty_day",
+      "caught": true,
+      "gate": "raw contract",
+      "check": "min_row_count",
+      "seconds": 0.05
+    },
+    {
+      "fault": "partial_publish",
+      "caught": true,
+      "gate": "dbt test (error)",
+      "check": "assert_station_count_not_dropping",
+      "seconds": 5.94
+    },
+    {
+      "fault": "unknown_line",
+      "caught": true,
+      "gate": "dbt test (warn)",
+      "check": "relationships_dim_station_line_name__line_name__ref_subway_lines_",
+      "seconds": 6.5
+    },
+    {
+      "fault": "station_spike",
+      "caught": true,
+      "gate": "anomaly mart",
+      "check": "종합운동장 spike x2.93",
+      "seconds": 6.17
+    }
+  ],
+  "faults_caught": 12,
+  "faults_total": 12,
+  "control_clean_day_false_alarm": false,
+  "control": {
+    "fault": "control_clean_day",
+    "caught": false,
+    "gate": "none",
+    "check": "",
+    "seconds": 6.76
+  },
+  "freshness": [
+    {
+      "newest_day_age_days": 3,
+      "freshness": "pass"
+    },
+    {
+      "newest_day_age_days": 8,
+      "freshness": "error"
+    }
+  ]
+}

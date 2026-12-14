@@ -1,0 +1,28 @@
+line_name,line_name_en,line_group,color_hex
+1호선,Line 1,Seoul Metro,#0052A4
+2호선,Line 2,Seoul Metro,#00A84D
+3호선,Line 3,Seoul Metro,#EF7C1C
+4호선,Line 4,Seoul Metro,#00A5DE
+5호선,Line 5,Seoul Metro,#996CAC
+6호선,Line 6,Seoul Metro,#CD7C2F
+7호선,Line 7,Seoul Metro,#747F00
+8호선,Line 8,Seoul Metro,#E6186C
+9호선,Line 9,Line 9,#BDB092
+9호선2~3단계,Line 9 (phase 2-3),Line 9,#BDB092
+경부선,Line 1 (Gyeongbu),Korail,#0052A4
+경인선,Line 1 (Gyeongin),Korail,#0052A4
+경원선,Line 1 (Gyeongwon),Korail,#0052A4
+장항선,Line 1 (Janghang),Korail,#0052A4
+안산선,Line 4 (Ansan),Korail,#00A5DE
+과천선,Line 4 (Gwacheon),Korail,#00A5DE
+일산선,Line 3 (Ilsan),Korail,#EF7C1C
+분당선,Suin-Bundang (Bundang),Korail,#F5A200
+수인선,Suin-Bundang (Suin),Korail,#F5A200
+경의선,Gyeongui-Jungang (Gyeongui),Korail,#77C4A3
+중앙선,Gyeongui-Jungang (Jungang),Korail,#77C4A3
+경춘선,Gyeongchun,Korail,#0C8E72
+경강선,Gyeonggang,Korail,#003DA5
+서해선,Seohae,Other,#8FC31F
+공항철도 1호선,AREX,Other,#0090D2
+우이신설선,Ui-Sinseol,Other,#B0CE18
+신림선,Sillim,Other,#6789CA
