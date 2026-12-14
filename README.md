@@ -188,6 +188,10 @@ To capture real dashboard screenshots: run the dashboard, then
 * DuckDB fits this data (~220k rows a year). A multi-team warehouse would move the same dbt
   models to Postgres, BigQuery or Snowflake.
 
+## License
+
+[MIT](LICENSE)
+
 ## Author
 
 **MD Jubayer Hossain** · [GitHub](https://github.com/JubayerRafin)
